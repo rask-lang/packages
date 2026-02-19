@@ -1,0 +1,19 @@
+name: Validate Package
+on: pull_request
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Get changed files
+        id: changed
+        run: |
+          echo "files<<EOF" >> "$GITHUB_OUTPUT"
+          git diff --name-only --diff-filter=ACM origin/${{ github.base_ref }}...HEAD >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+      - name: Validate
+        run: python3 scripts/validate.py
+        env:
+          CHANGED_FILES: ${{ steps.changed.outputs.files }}
